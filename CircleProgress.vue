@@ -1,32 +1,22 @@
 <template>
-    <svg width="30" height="30" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="54" fill="none" stroke="#e6e6e6" stroke-width="12" />
-        <circle :style="{'stroke-dashoffset': `calc(100 - ${percent})`}" class="percent fifty" cx="60" cy="60" r="54" fill="none" stroke="#3b82f6" stroke-width="12" pathLength="100" />
-    </svg>
+    <span class="fu-ring" :class="{ 'fu-ring--indeterminate': percent === null }"
+        :style="{ '--fu-progress': displayed + '%' }" role="progressbar" :aria-label="label"
+        :aria-valuenow="percent === null ? null : displayed">
+        <span v-if="percent === null" class="fu-spinner" aria-hidden="true"></span>
+        <span v-else class="fu-ring-value" aria-hidden="true">{{ displayed }}%</span>
+    </span>
 </template>
 
 <script>
 export default {
-   props: {
-       percent: {
-           type: Number ,
-           default: 10
-       }
-   }
-}
+    props: {
+        percent: { type: Number, default: null },
+        label: { type: String, default: 'Upload progress' },
+    },
+    computed: {
+        displayed() {
+            return Math.round(Math.min(100, Math.max(0, this.percent)));
+        },
+    },
+};
 </script>
-
-<style scoped>
-
-svg {
-    transform: rotate(-90deg);
-    top: calc(50px - 15px);
-    left: calc(50px - 15px);
-}
-
-.percent {
-    stroke-dasharray: 100;
-}
-
-
-</style>

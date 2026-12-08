@@ -1,23 +1,88 @@
 <template>
-    <ul class="flex flex-wrap mb-8">
-        <li v-for="item in items" :key="item.key" class="border rounded p-2 m-2">
-            <img v-if="item.type === 'image'" :src="item.preview" alt="" class="w-24 h-24 object-cover">
-            <video v-else-if="item.type === 'video'" :src="item.preview" muted playsinline controls
-                class="w-24 h-24 object-cover"></video>
-            <div>{{ item.file.name }}</div>
-            <span role="status">{{ item.status }}</span>
-            <template v-if="item.status === 'uploading'">
-                <progress :value="item.percent" max="100" :aria-label="'Uploading ' + item.file.name"></progress>
-                <button type="button" @click="$emit('cancel', item)">Cancel</button>
-            </template>
-            <button v-else-if="item.status !== 'uploaded'" type="button" @click="$emit('remove', item)">Remove</button>
+    <ul class="fu-files" aria-label="Selected files">
+        <li v-for="item in items" :key="item.key" class="fu-file">
+            <div class="fu-preview" :class="{ 'fu-preview--loading': item.previewState === 'loading' }">
+                <img v-if="item.type === 'image' && item.previewState !== 'unavailable'"
+                    :src="item.preview" alt="" :class="{ 'fu-media-ready': item.previewState === 'ready' }"
+                    @load="$emit('preview', item, 'ready')" @error="$emit('preview', item, 'unavailable')">
+                <video v-else-if="item.type === 'video' && item.previewState !== 'unavailable'"
+                    :src="item.preview" muted playsinline controls preload="metadata"
+                    :aria-label="item.file.name" :class="{ 'fu-media-ready': item.previewState === 'ready' }"
+                    @loadedmetadata="$emit('preview', item, 'ready')" @error="$emit('preview', item, 'unavailable')"></video>
+                <span v-else class="fu-file-icon"><upload-icon name="file" /></span>
+
+                <div v-if="item.status === 'uploading'" class="fu-overlay">
+                    <circle-progress :percent="item.percent" :label="'Uploading ' + item.file.name" />
+                </div>
+                <div v-else-if="item.previewState === 'loading'" class="fu-preview-loader" role="status">
+                    <span class="fu-spinner" aria-hidden="true"></span>
+                    <span class="fu-visually-hidden">Loading preview for {{ item.file.name }}</span>
+                </div>
+                <span v-else-if="item.type !== 'file' && item.previewState === 'unavailable'"
+                    class="fu-visually-hidden">Preview unavailable</span>
+            </div>
+            <div class="fu-file-info">
+                <div class="fu-file-name" :title="item.file.name">{{ item.file.name }}</div>
+                <div class="fu-file-details">
+                    <span>{{ formatSize(item.file.size) }}</span>
+                    <span class="fu-status" :class="'fu-status--' + item.status" role="status">
+                        <upload-icon :name="statusIcons[item.status]" /> {{ statusLabels[item.status] }}
+                    </span>
+                </div>
+            </div>
+            <div v-if="item.status !== 'uploaded'" class="fu-file-actions">
+                <button v-if="item.status === 'uploading'" class="fu-button" type="button"
+                    :aria-label="'Cancel ' + item.file.name" @click="$emit('cancel', item)">
+                    <upload-icon name="stop" /> Cancel
+                </button>
+                <template v-else>
+                    <button v-if="item.status === 'failed' || item.status === 'cancelled'" class="fu-button"
+                        type="button" :aria-label="'Retry ' + item.file.name" @click="$emit('retry', item)">
+                        <upload-icon name="retry" /> Retry
+                    </button>
+                    <button class="fu-button fu-button--icon" type="button" :title="'Remove ' + item.file.name"
+                        :aria-label="'Remove ' + item.file.name" @click="$emit('remove', item)">
+                        <upload-icon name="close" />
+                    </button>
+                </template>
+            </div>
         </li>
     </ul>
 </template>
 
 <script>
+import CircleProgress from './CircleProgress.vue';
+import UploadIcon from './UploadIcon.vue';
+
+const statusLabels = {
+    pending: 'Ready',
+    uploading: 'Uploading',
+    uploaded: 'Uploaded',
+    failed: 'Upload failed',
+    cancelled: 'Cancelled',
+};
+
+const statusIcons = {
+    pending: 'dot',
+    uploading: 'upload',
+    uploaded: 'check',
+    failed: 'alert',
+    cancelled: 'stop',
+};
+
 export default {
-    emits: ['cancel', 'remove'],
+    emits: ['preview', 'retry', 'cancel', 'remove'],
+    components: { CircleProgress, UploadIcon },
     props: { items: { type: Array, required: true } },
+    data() {
+        return { statusLabels, statusIcons };
+    },
+    methods: {
+        formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        },
+    },
 };
 </script>

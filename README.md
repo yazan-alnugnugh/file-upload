@@ -7,17 +7,17 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@yazan.alnughnugh/file-upload)](https://www.npmjs.com/package/@yazan.alnughnugh/file-upload)
 [![ISC license](https://img.shields.io/badge/license-ISC-slate)](https://github.com/yazan-alnugnugh/file-upload/blob/master/package.json)
 
-File Upload is a Vue 2 and Vue 3 component for selecting, previewing, and uploading files. It sends one request per file and supports upload progress, cancellation, and retry.
+File Upload is a Vue 2 and Vue 3 component for selecting, previewing, and uploading files. It includes a styled drop zone, image and video previews, and per-file progress, cancellation, and retry. Its styles ship with the Vue component.
 
 [Read the full documentation and try the live Vue 3 playground](https://yazan-alnugnugh.github.io/file-upload/)
 
 ## Install
 
-File Upload 1.5 supports **Vue 2.6.14+ or Vue 3.2+** and **Axios 1**. Your application needs a bundler with a single-file component loader for its Vue version. Install the GitHub tag for the Vue 3-compatible version.
+File Upload 1.6 supports **Vue 2.6.14+ or Vue 3.2+** and **Axios 1**. Your application needs a bundler with a single-file component loader for its Vue version. Install the GitHub tag for the Vue 3-compatible version.
 
 ```sh
 npm install axios@1
-npm install github:yazan-alnugnugh/file-upload#v1.5.0
+npm install github:yazan-alnugnugh/file-upload#v1.6.0
 ```
 
 The npm badge reflects the version published to the npm registry. The GitHub tag command above installs this release directly.
@@ -85,7 +85,7 @@ Use `PUT` or `PATCH` to add Laravel’s multipart `_method` override. Route the 
 
 ## Upgrade an existing app to Vue 3
 
-1. Install File Upload 1.5 while your app still uses Vue 2, or install it during your Vue 3 migration. Existing imports, props, and event names work on both versions.
+1. Install File Upload 1.6 while your app still uses Vue 2, or install it during your Vue 3 migration. Existing imports, props, and event names work on both versions.
 2. Upgrade your app’s Vue loader. For Vite, replace `@vitejs/plugin-vue2` with `@vitejs/plugin-vue` and drop the Vue 2-only `vue-template-compiler`.
 3. If the component is registered globally, use `app.component('FileUpload', FileUpload)` on the Vue 3 app instance. Local registration and template usage stay the same.
 4. Verify create and update against the real endpoint with authentication, CSRF, and file validation enabled. Test failed uploads, retry, and cancellation.

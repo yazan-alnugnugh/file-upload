@@ -112,7 +112,7 @@ describe('FileUpload', () => {
         await choose(file);
         click('Start upload');
         await vi.waitFor(() => expect(uploadError).toHaveBeenCalledWith(failure, file));
-        click('Start upload');
+        click('Retry');
         await vi.waitFor(() => expect(uploaded).toHaveBeenCalledOnce());
     });
 
@@ -134,5 +134,53 @@ describe('FileUpload', () => {
         expect(create).toHaveBeenCalledOnce();
         expect(revoke).toHaveBeenCalledWith('blob:preview');
         expect(axios.isCancel(post.mock.calls[0][2].cancelToken.reason)).toBe(true);
+    });
+    it('shows a preview loader and then a measurable upload progress ring', async () => {
+        vi.stubGlobal('URL', class extends URL {
+            static createObjectURL() { return 'blob:preview'; }
+            static revokeObjectURL() {}
+        });
+        let progress;
+        let finish;
+        vi.spyOn(axios, 'post').mockImplementation((url, body, config) => {
+            progress = config.onUploadProgress;
+            return new Promise(resolve => { finish = resolve; });
+        });
+        const { uploaded } = mount();
+
+        await choose(new File(['A'], 'photo.png', { type: 'image/png' }));
+        expect(host.querySelector('.fu-preview-loader')).not.toBeNull();
+        host.querySelector('img').dispatchEvent(new Event('load'));
+        await (Vue.nextTick || Vue.default.nextTick)();
+        expect(host.querySelector('.fu-preview-loader')).toBeNull();
+        expect(host.querySelector('.fu-media-ready')).not.toBeNull();
+
+        click('Start upload');
+        await (Vue.nextTick || Vue.default.nextTick)();
+        expect(host.querySelector('[role=progressbar]').hasAttribute('aria-valuenow')).toBe(false);
+
+        progress({ loaded: 4, total: 8 });
+        await (Vue.nextTick || Vue.default.nextTick)();
+        expect(host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')).toBe('50');
+
+        finish({ data: { ok: true } });
+        await vi.waitFor(() => expect(uploaded).toHaveBeenCalledOnce());
+        expect(host.querySelector('[role=progressbar]')).toBeNull();
+    });
+
+    it('highlights the drop zone and queues a dropped file', async () => {
+        mount();
+        const zone = host.querySelector('.fu-drop');
+        const file = new File(['A'], 'drop.txt');
+        zone.dispatchEvent(new Event('dragenter', { bubbles: true, cancelable: true }));
+        await (Vue.nextTick || Vue.default.nextTick)();
+        expect(zone.classList.contains('fu-drop--active')).toBe(true);
+
+        const drop = new Event('drop', { bubbles: true, cancelable: true });
+        Object.defineProperty(drop, 'dataTransfer', { value: { files: [file] } });
+        zone.dispatchEvent(drop);
+        await (Vue.nextTick || Vue.default.nextTick)();
+        expect(zone.classList.contains('fu-drop--active')).toBe(false);
+        expect(host.querySelector('.fu-file-name').textContent).toBe('drop.txt');
     });
 });

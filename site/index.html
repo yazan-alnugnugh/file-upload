@@ -22,21 +22,21 @@
     <div class="hero"><div class="wrap hero-grid">
       <div class="hero-copy"><p class="track">Vue 2 &amp; 3 · Multipart uploads</p><h1>Upload files. Create or replace.</h1>
         <p class="lede">Add a file picker and drop area with previews, progress, cancellation, and retry. Use the same component in Vue 2 and Vue 3.</p><a class="cta" href="#install">Get started</a>
-        <div class="hero-install"><code>npm install github:yazan-alnugnugh/file-upload#v1.5.0</code><button type="button" aria-label="Copy installation command">Copy</button></div>
+        <div class="hero-install"><code>npm install github:yazan-alnugnugh/file-upload#v1.6.0</code><button type="button" aria-label="Copy installation command">Copy</button></div>
         <div class="badges" aria-label="Package status"><a href="https://github.com/yazan-alnugnugh/file-upload/tags"><img src="https://img.shields.io/github/v/tag/yazan-alnugnugh/file-upload?sort=semver&amp;label=GitHub%20tag" alt="GitHub tag" height="20"></a><a href="https://github.com/yazan-alnugnugh/file-upload/actions/workflows/tests.yml"><img src="https://github.com/yazan-alnugnugh/file-upload/actions/workflows/tests.yml/badge.svg" alt="Build and tests" height="20"></a><a href="https://www.npmjs.com/package/@yazan.alnughnugh/file-upload"><img src="https://img.shields.io/npm/v/@yazan.alnughnugh/file-upload" alt="npm version" height="20"></a><a href="https://www.npmjs.com/package/@yazan.alnughnugh/file-upload"><img src="https://img.shields.io/npm/dm/@yazan.alnughnugh/file-upload" alt="npm downloads per month" height="20"></a><a href="https://github.com/yazan-alnugnugh/file-upload/blob/master/package.json"><img src="https://img.shields.io/badge/license-ISC-slate" alt="ISC license" height="20"></a></div>
       </div>
       <section class="demo-panel" id="demo" aria-labelledby="demo-title"><div class="demo-head">
-        <h2 id="demo-title">Upload playground</h2><p>Uses the real component with a simulated endpoint. Selected files stay on this device.</p></div>
-        <div id="demo-body" class="demo"><div id="vue-demo" class="upload-demo"></div><noscript>Enable JavaScript to use the upload playground.</noscript></div>
+        <h2 id="demo-title">Upload playground</h2><p>Try the component with a simulated endpoint. Selected files stay on this device.</p></div>
+        <div id="demo-body" class="demo"><div id="vue-demo"></div><noscript>Enable JavaScript to use the upload playground.</noscript></div>
       </section>
     </div></div>
     <div class="wrap doc-layout"><nav class="section-nav" aria-label="In this guide"><strong>In this guide</strong><ul><li><a href="#install">Installation</a></li><li><a href="#quick-start">Quick start</a></li><li><a href="#updates">Create and update</a></li><li><a href="#reference">Props and events</a></li><li><a href="#upgrade">Upgrade to Vue 3</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
       <div class="article">
 <section id="install"><h2>Installation</h2>
-<p>File Upload <strong>1.5</strong> supports Vue 2.6.14+ and Vue 3.2+ with Axios 1. It ships Vue single-file components. Use your application’s Vue plugin to compile them. Install the GitHub tag shown here to get Vue 3 support.</p>
+<p>File Upload <strong>1.6</strong> supports Vue 2.6.14+ and Vue 3.2+ with Axios 1. It ships Vue single-file components. Use your application’s Vue plugin to compile them. Install the GitHub tag shown here to get Vue 3 support.</p>
 <div class="snippet"><span>Terminal · Existing Vue 2 or Vue 3 project</span><pre><code>npm install axios@1
-npm install github:yazan-alnugnugh/file-upload#v1.5.0</code></pre></div>
-<p>In a new Vue 3 project, start with <code>npm create vue@latest</code> to set up Vue and Vite. The generated project already includes the Vue 3 plugin. For optional utility styling, include the package’s component files in your Tailwind source scan.</p>
+npm install github:yazan-alnugnugh/file-upload#v1.6.0</code></pre></div>
+<p>In a new Vue 3 project, start with <code>npm create vue@latest</code> to set up Vue and Vite. The generated project already includes the Vue 3 plugin. The component includes its own styles.</p>
 <p class="aside">Install the GitHub tag for this version. The npm badge shows the separate version published to the npm registry.</p></section>
 
 <section id="quick-start"><h2>Quick start with Vue 3</h2>
@@ -63,7 +63,7 @@ function onUploadError(error, file) {
         @uploaded=&quot;onUploaded&quot; @upload-error=&quot;onUploadError&quot; /&gt;
     &lt;p role=&quot;status&quot;&gt;{{ message }}&lt;/p&gt;
 &lt;/template&gt;</code></pre></div>
-<p>Choosing or dropping a file adds it to the queue. Select <strong>Start upload</strong> to send it. Each file is sent independently, with a separate progress indicator and result event. A failed or cancelled file can be retried from the queue.</p></section>
+<p>Choosing or dropping a file adds it to the queue. Select <strong>Start upload</strong> to send it. Each file is sent independently, with a separate progress indicator and result event. Images and videos show a loading indicator until their local preview is ready. During upload, each card shows its own progress ring. Retry a failed or cancelled file from its card.</p></section>
 
 <section id="updates"><h2>Create an attachment or replace one</h2>
 <p>For creation, leave <code>method</code> at its default <code>POST</code>. For a Laravel update, set <code>method</code> to <code>PATCH</code> or <code>PUT</code> and pass the record’s URL. Use <code>:multiple="false"</code> for an endpoint that replaces one attachment.</p>
@@ -87,7 +87,7 @@ Route::middleware('auth')-&gt;group(function () {
 <p>In both controller actions, authorize the operation, validate <code>file</code> (for example <code>required|file|mimes:png,jpg,jpeg|max:10240</code>), and read it with <code>$request-&gt;file('file')</code>. For an update, store the replacement and persist its reference successfully before removing the old file. Return the saved resource or other useful JSON to the caller.</p>
 <p>Some non-Laravel frameworks do not route based on a multipart <code>_method</code> field. Wire a multipart POST endpoint for updates on those backends or enable method override in the framework’s middleware.</p></section>
 
-<section id="reference"><h2>Props and events</h2>
+<section id="reference"><h2>Props and events</h2><p>The package includes its component styles. The Create/Update switch, sample image, and request inspector belong to the playground above. In your app, select the operation by passing the matching <code>url</code> and <code>method</code> props.</p>
 <div class="table-scroll"><table><thead><tr><th scope="col">Prop</th><th scope="col">Default</th><th scope="col">Purpose</th></tr></thead><tbody>
 <tr><td><code>url</code></td><td><code>/</code></td><td>Endpoint that receives each file.</td></tr>
 <tr><td><code>method</code></td><td><code>POST</code></td><td>Use POST to create, or PUT/PATCH for a multipart method override.</td></tr>
@@ -104,7 +104,7 @@ Route::middleware('auth')-&gt;group(function () {
 
 <section id="upgrade"><h2>Upgrade an existing project to Vue 3</h2>
 <ol>
-<li><strong>Install File Upload 1.5.</strong> You can do this while the project still uses Vue 2. Existing imports, props, and event names work with both Vue versions.</li>
+<li><strong>Install File Upload 1.6.</strong> You can do this while the project still uses Vue 2. Existing imports, props, and event names work with both Vue versions.</li>
 <li><strong>Upgrade the application’s compiler and plug-in.</strong> Use the Vue 3 SFC compiler and your bundler’s Vue 3 loader. For Vite, switch from <code>@vitejs/plugin-vue2</code> to <code>@vitejs/plugin-vue</code>. Remove <code>vue-template-compiler</code> from the app’s Vue 3 build.</li>
 <li><strong>Update global registration.</strong> Keep the same component import. Replace Vue 2’s <code>Vue.component()</code> with <code>app.component()</code> if you register globally.</li>
 <li><strong>Verify integration.</strong> Confirm a successful create and update from your deployed client, including authentication, CSRF, and server validation. Test cancellation and retry with a slower network.</li>
