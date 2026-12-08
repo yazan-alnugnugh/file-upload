@@ -101,9 +101,28 @@
     color: #fff;
 }
 .fu .fu-button--primary:hover { background: var(--fu-accent-strong); border-color: var(--fu-accent-strong); }
-.fu .fu-button--icon { width: 2.15rem; padding-inline: 0; color: var(--fu-muted); }
+.fu .fu-button--remove {
+    position: absolute;
+    inset-block-start: .35rem;
+    inset-inline-end: .35rem;
+    width: 2rem;
+    height: 2rem;
+    min-height: 0;
+    padding: 0;
+    border-color: transparent;
+    border-radius: .44rem;
+    background: transparent;
+    color: var(--fu-muted);
+    font-size: 1rem;
+}
+.fu .fu-button--remove:hover {
+    background: #fae9e8;
+    border-color: #efd2ce;
+    color: #922729;
+}
 .fu .fu-files { display: grid; gap: .5rem; margin: .6rem 0 0; padding: 0; list-style: none; }
 .fu .fu-file {
+    position: relative;
     display: grid;
     grid-template-columns: 4.6rem minmax(0, 1fr) auto;
     align-items: center;
@@ -114,6 +133,7 @@
     border-radius: .72rem;
     background: #fff;
 }
+.fu .fu-file--removable { padding-inline-end: 2.7rem; }
 .fu .fu-preview {
     display: grid;
     place-items: center;
