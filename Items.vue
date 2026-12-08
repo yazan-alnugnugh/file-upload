@@ -17,6 +17,7 @@
 
 <script>
 export default {
+    emits: ['cancel', 'remove'],
     props: { items: { type: Array, required: true } },
 };
 </script>

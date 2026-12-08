@@ -18,8 +18,11 @@ import ToolBar from './ToolBar.vue';
 import Items from './Items.vue';
 import { createUploadBody, getFileKind, getUploadProgress } from './src/upload.mjs';
 
+const activeUploads = new WeakMap();
+
 export default {
     name: 'FileUpload',
+    emits: ['uploaded', 'upload-error'],
     components: { ToolBar, Items },
     props: {
         url: { type: String, default: '/' },
@@ -47,6 +50,9 @@ export default {
     beforeDestroy() {
         this.clear();
     },
+    beforeUnmount() {
+        this.clear();
+    },
     methods: {
         chooseFiles(event) {
             this.addFiles(event.target.files);
@@ -63,7 +69,6 @@ export default {
                     preview: type === 'file' ? null : URL.createObjectURL(file),
                     status: 'pending',
                     percent: 0,
-                    source: null,
                 });
             }
         },
@@ -73,7 +78,7 @@ export default {
         },
         async upload(item) {
             const source = axios.CancelToken.source();
-            item.source = source;
+            activeUploads.set(item, source);
             item.status = 'uploading';
             item.percent = 0;
 
@@ -81,24 +86,24 @@ export default {
                 const response = await axios.post(this.url, createUploadBody(item.file, this.id, this.method), {
                     cancelToken: source.token,
                     onUploadProgress: event => {
-                        if (item.source === source) item.percent = getUploadProgress(event);
+                        if (activeUploads.get(item) === source) item.percent = getUploadProgress(event);
                     },
                 });
-                if (item.source !== source) return;
+                if (activeUploads.get(item) !== source) return;
                 item.status = 'uploaded';
                 this.$emit('uploaded', response, item.file);
             } catch (error) {
-                if (item.source !== source) return;
+                if (activeUploads.get(item) !== source) return;
                 item.status = axios.isCancel(error) ? 'cancelled' : 'failed';
                 if (item.status === 'failed') this.$emit('upload-error', error, item.file);
             } finally {
-                if (item.source === source) item.source = null;
+                if (activeUploads.get(item) === source) activeUploads.delete(item);
             }
         },
         cancel(item) {
-            if (!item.source) return;
-            const source = item.source;
-            item.source = null;
+            const source = activeUploads.get(item);
+            if (!source) return;
+            activeUploads.delete(item);
             item.status = 'cancelled';
             source.cancel();
         },

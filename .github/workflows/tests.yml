@@ -2,12 +2,21 @@ name: Tests
 on: [push, pull_request]
 
 jobs:
-  node:
+  vue:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - vue: '2.7.16'
+            plugin: '@vitejs/plugin-vue2@2'
+          - vue: '3.5'
+            plugin: '@vitejs/plugin-vue@5'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save --no-package-lock "vue@${{ matrix.vue }}" "${{ matrix.plugin }}" axios@1 vite@6 vitest@3 jsdom@26
       - run: npm test
+      - run: npm run test:component
       - run: npm pack --dry-run
