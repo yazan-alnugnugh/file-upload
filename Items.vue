@@ -1,6 +1,7 @@
 <template>
     <ul class="fu-files" aria-label="Selected files">
-        <li v-for="item in items" :key="item.key" class="fu-file">
+        <li v-for="item in items" :key="item.key" class="fu-file"
+            :class="{ 'fu-file--removable': canRemove(item) }">
             <div class="fu-preview" :class="{ 'fu-preview--loading': item.previewState === 'loading' }">
                 <img v-if="item.type === 'image' && item.previewState !== 'unavailable'"
                     :src="item.preview" alt="" :class="{ 'fu-media-ready': item.previewState === 'ready' }"
@@ -30,22 +31,22 @@
                     </span>
                 </div>
             </div>
-            <div v-if="item.status !== 'uploaded'" class="fu-file-actions">
+            <div v-if="item.status === 'uploading' || item.status === 'failed' || item.status === 'cancelled'"
+                class="fu-file-actions">
                 <button v-if="item.status === 'uploading'" class="fu-button" type="button"
                     :aria-label="'Cancel ' + item.file.name" @click="$emit('cancel', item)">
                     <upload-icon name="stop" /> Cancel
                 </button>
-                <template v-else>
-                    <button v-if="item.status === 'failed' || item.status === 'cancelled'" class="fu-button"
-                        type="button" :aria-label="'Retry ' + item.file.name" @click="$emit('retry', item)">
-                        <upload-icon name="retry" /> Retry
-                    </button>
-                    <button class="fu-button fu-button--icon" type="button" :title="'Remove ' + item.file.name"
-                        :aria-label="'Remove ' + item.file.name" @click="$emit('remove', item)">
-                        <upload-icon name="close" />
-                    </button>
-                </template>
+                <button v-else class="fu-button" type="button"
+                    :aria-label="'Retry ' + item.file.name" @click="$emit('retry', item)">
+                    <upload-icon name="retry" /> Retry
+                </button>
             </div>
+            <button v-if="canRemove(item)" class="fu-button fu-button--remove" type="button"
+                :title="'Remove ' + item.file.name" :aria-label="'Remove ' + item.file.name"
+                @click="$emit('remove', item)">
+                <upload-icon name="close" />
+            </button>
         </li>
     </ul>
 </template>
@@ -78,6 +79,9 @@ export default {
         return { statusLabels, statusIcons };
     },
     methods: {
+        canRemove(item) {
+            return item.status !== 'uploading' && item.status !== 'uploaded';
+        },
         formatSize(bytes) {
             if (bytes < 1024) return bytes + ' B';
             if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';

@@ -17,7 +17,7 @@ File Upload 1.6 supports **Vue 2.6.14+ or Vue 3.2+** and **Axios 1**. Your appli
 
 ```sh
 npm install axios@1
-npm install github:yazan-alnugnugh/file-upload#v1.6.0
+npm install github:yazan-alnugnugh/file-upload#v1.6.1
 ```
 
 The npm badge reflects the version published to the npm registry. The GitHub tag command above installs this release directly.
