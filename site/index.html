@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue File Upload | Documentation &amp; demo</title>
+  <meta name="description" content="Add a file picker and drop area with previews, progress, cancellation, and retry. Use the same component in Vue 2 and Vue 3.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./controls.js"></script>
+  <script type="module" src="./demo.js"></script>
+</head>
+<body style="--accent:#a4392b;--panel:#fceae3">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">FU</span>Vue File Upload</a>
+    <nav aria-label="Main navigation"><a href="#demo">Playground</a><a href="#install">Documentation</a><a href="https://github.com/yazan-alnugnugh/file-upload">GitHub</a></nav>
+  </div></header>
+  <main id="main">
+    <div class="hero"><div class="wrap hero-grid">
+      <div class="hero-copy"><p class="track">Vue 2 &amp; 3 · Multipart uploads</p><h1>Upload files. Create or replace.</h1>
+        <p class="lede">Add a file picker and drop area with previews, progress, cancellation, and retry. Use the same component in Vue 2 and Vue 3.</p><a class="cta" href="#install">Get started</a>
+        <div class="hero-install"><code>npm install github:yazan-alnugnugh/file-upload#v1.5.0</code><button type="button" aria-label="Copy installation command">Copy</button></div>
+        <div class="badges" aria-label="Package status"><a href="https://github.com/yazan-alnugnugh/file-upload/tags"><img src="https://img.shields.io/github/v/tag/yazan-alnugnugh/file-upload?sort=semver&amp;label=GitHub%20tag" alt="GitHub tag" height="20"></a><a href="https://github.com/yazan-alnugnugh/file-upload/actions/workflows/tests.yml"><img src="https://github.com/yazan-alnugnugh/file-upload/actions/workflows/tests.yml/badge.svg" alt="Build and tests" height="20"></a><a href="https://www.npmjs.com/package/@yazan.alnughnugh/file-upload"><img src="https://img.shields.io/npm/v/@yazan.alnughnugh/file-upload" alt="npm version" height="20"></a><a href="https://www.npmjs.com/package/@yazan.alnughnugh/file-upload"><img src="https://img.shields.io/npm/dm/@yazan.alnughnugh/file-upload" alt="npm downloads per month" height="20"></a><a href="https://github.com/yazan-alnugnugh/file-upload/blob/master/package.json"><img src="https://img.shields.io/badge/license-ISC-slate" alt="ISC license" height="20"></a></div>
+      </div>
+      <section class="demo-panel" id="demo" aria-labelledby="demo-title"><div class="demo-head">
+        <h2 id="demo-title">Upload playground</h2><p>Uses the real component with a simulated endpoint. Selected files stay on this device.</p></div>
+        <div id="demo-body" class="demo"><div id="vue-demo" class="upload-demo"></div><noscript>Enable JavaScript to use the upload playground.</noscript></div>
+      </section>
+    </div></div>
+    <div class="wrap doc-layout"><nav class="section-nav" aria-label="In this guide"><strong>In this guide</strong><ul><li><a href="#install">Installation</a></li><li><a href="#quick-start">Quick start</a></li><li><a href="#updates">Create and update</a></li><li><a href="#reference">Props and events</a></li><li><a href="#upgrade">Upgrade to Vue 3</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+      <div class="article">
+<section id="install"><h2>Installation</h2>
+<p>File Upload <strong>1.5</strong> supports Vue 2.6.14+ and Vue 3.2+ with Axios 1. It ships Vue single-file components. Use your application’s Vue plugin to compile them. Install the GitHub tag shown here to get Vue 3 support.</p>
+<div class="snippet"><span>Terminal · Existing Vue 2 or Vue 3 project</span><pre><code>npm install axios@1
+npm install github:yazan-alnugnugh/file-upload#v1.5.0</code></pre></div>
+<p>In a new Vue 3 project, start with <code>npm create vue@latest</code> to set up Vue and Vite. The generated project already includes the Vue 3 plugin. For optional utility styling, include the package’s component files in your Tailwind source scan.</p>
+<p class="aside">Install the GitHub tag for this version. The npm badge shows the separate version published to the npm registry.</p></section>
+
+<section id="quick-start"><h2>Quick start with Vue 3</h2>
+<div class="snippet"><span>Vue · CreateAttachment.vue</span><pre><code>&lt;script setup&gt;
+import { ref } from 'vue';
+import FileUpload from '@yazan.alnughnugh/file-upload';
+
+const message = ref('');
+
+function onUploaded(response, file) {
+    message.value = file.name + ' uploaded';
+    // Use response.data if the server returns a new record.
+}
+
+function onUploadError(error, file) {
+    message.value = file.name + ' failed to upload. You can retry.';
+    console.error(error);
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+    &lt;file-upload url=&quot;/attachments&quot; accept=&quot;image/*&quot;
+        label=&quot;Choose an image up to 10 MB&quot;
+        @uploaded=&quot;onUploaded&quot; @upload-error=&quot;onUploadError&quot; /&gt;
+    &lt;p role=&quot;status&quot;&gt;{{ message }}&lt;/p&gt;
+&lt;/template&gt;</code></pre></div>
+<p>Choosing or dropping a file adds it to the queue. Select <strong>Start upload</strong> to send it. Each file is sent independently, with a separate progress indicator and result event. A failed or cancelled file can be retried from the queue.</p></section>
+
+<section id="updates"><h2>Create an attachment or replace one</h2>
+<p>For creation, leave <code>method</code> at its default <code>POST</code>. For a Laravel update, set <code>method</code> to <code>PATCH</code> or <code>PUT</code> and pass the record’s URL. Use <code>:multiple="false"</code> for an endpoint that replaces one attachment.</p>
+<div class="snippet"><span>Vue · Replace one attachment</span><pre><code>&lt;file-upload
+    :url=&quot;'/attachments/' + attachment.id&quot;
+    method=&quot;PATCH&quot;
+    :id=&quot;attachment.id&quot;
+    :multiple=&quot;false&quot;
+    accept=&quot;image/png,image/jpeg&quot;
+    @uploaded=&quot;onUploaded&quot;
+    @upload-error=&quot;onUploadError&quot;
+/&gt;</code></pre></div>
+<p>The transport always sends <code>multipart/form-data</code> via POST. Create sends a <code>file</code> part and an optional <code>id</code>. Update adds an <code>_method</code> field so Laravel routes to the PATCH or PUT handler and reads the uploaded file. The record in the route remains the source of truth for authorization.</p>
+<div class="snippet"><span>PHP · routes/web.php</span><pre><code>use App\Http\Controllers\AttachmentController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')-&gt;group(function () {
+    Route::post('/attachments', [AttachmentController::class, 'store']);
+    Route::match(['put', 'patch'], '/attachments/{attachment}', [AttachmentController::class, 'update']);
+});</code></pre></div>
+<p>In both controller actions, authorize the operation, validate <code>file</code> (for example <code>required|file|mimes:png,jpg,jpeg|max:10240</code>), and read it with <code>$request-&gt;file('file')</code>. For an update, store the replacement and persist its reference successfully before removing the old file. Return the saved resource or other useful JSON to the caller.</p>
+<p>Some non-Laravel frameworks do not route based on a multipart <code>_method</code> field. Wire a multipart POST endpoint for updates on those backends or enable method override in the framework’s middleware.</p></section>
+
+<section id="reference"><h2>Props and events</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Prop</th><th scope="col">Default</th><th scope="col">Purpose</th></tr></thead><tbody>
+<tr><td><code>url</code></td><td><code>/</code></td><td>Endpoint that receives each file.</td></tr>
+<tr><td><code>method</code></td><td><code>POST</code></td><td>Use POST to create, or PUT/PATCH for a multipart method override.</td></tr>
+<tr><td><code>id</code></td><td><code>null</code></td><td>Numeric ID sent in the body when provided. The record URL can identify it by itself.</td></tr>
+<tr><td><code>multiple</code></td><td><code>true</code></td><td>Set false for a single file. Selecting a replacement in that mode clears the previous queue.</td></tr>
+<tr><td><code>accept</code></td><td>Empty string</td><td>Browser picker hint, for example <code>image/*</code>. Validate on the endpoint for both selection and drag-and-drop.</td></tr>
+<tr><td><code>label</code></td><td>Empty string</td><td>Optional instruction beneath the picker, such as supported formats and a size limit.</td></tr>
+</tbody></table></div>
+<ul>
+<li><code>uploaded(response, file)</code> fires for each successful Axios response.</li>
+<li><code>upload-error(error, file)</code> fires on request failures. An explicitly cancelled upload stays available for retry.</li>
+<li>Clearing the list cancels active requests and removes client previews. Delete a saved attachment through your application’s authorized endpoint.</li>
+</ul></section>
+
+<section id="upgrade"><h2>Upgrade an existing project to Vue 3</h2>
+<ol>
+<li><strong>Install File Upload 1.5.</strong> You can do this while the project still uses Vue 2. Existing imports, props, and event names work with both Vue versions.</li>
+<li><strong>Upgrade the application’s compiler and plug-in.</strong> Use the Vue 3 SFC compiler and your bundler’s Vue 3 loader. For Vite, switch from <code>@vitejs/plugin-vue2</code> to <code>@vitejs/plugin-vue</code>. Remove <code>vue-template-compiler</code> from the app’s Vue 3 build.</li>
+<li><strong>Update global registration.</strong> Keep the same component import. Replace Vue 2’s <code>Vue.component()</code> with <code>app.component()</code> if you register globally.</li>
+<li><strong>Verify integration.</strong> Confirm a successful create and update from your deployed client, including authentication, CSRF, and server validation. Test cancellation and retry with a slower network.</li>
+</ol>
+<div class="snippet"><span>JavaScript · Global registration in Vue 3</span><pre><code>import { createApp } from 'vue';
+import App from './App.vue';
+import FileUpload from '@yazan.alnughnugh/file-upload';
+
+const app = createApp(App);
+app.component('FileUpload', FileUpload);
+app.mount('#app');</code></pre></div>
+<p>Vue 2 users can stay on their current framework version and continue to use the Options API. Use the existing kebab-case <code>@upload-error</code> listener in templates on either version.</p></section>
+
+<section id="troubleshooting"><h2>Troubleshooting</h2>
+<ul>
+<li><strong>405 during update.</strong> Confirm the endpoint accepts the selected PUT/PATCH method and the server processes the multipart <code>_method</code> override.</li>
+<li><strong>419 in Laravel.</strong> Check your web routes’ session and CSRF configuration in Axios.</li>
+<li><strong>422 from the server.</strong> Inspect <code>error.response.data.errors</code>. Compare the validation rules, MIME, size, and field name <code>file</code> with the selected upload.</li>
+<li><strong>Progress is unavailable.</strong> Some transports do not provide a total size. The request can still complete and emit the result.</li>
+<li><strong>Bundler or peer dependency error.</strong> Confirm that Axios 1 is installed and the application’s loader compiles SFCs for its active Vue major. Use the GitHub release command if npm offers an older package.</li>
+</ul></section></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><p>Open-source packages by Yazan Alnughnugh</p><nav aria-label="Related packages"><a href="https://yazan-alnugnugh.github.io/laravel-datatable/">Laravel Datatable</a><a href="https://yazan-alnugnugh.github.io/laravel-settings/">Laravel Settings</a><a href="https://yazan-alnugnugh.github.io/vue-datatable/">Vue Datatable</a></nav></div></footer>
+</body>
+</html>

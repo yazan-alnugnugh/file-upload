@@ -8,6 +8,7 @@
 
 <script>
 export default {
+    emits: ['upload', 'cancel', 'clear'],
     props: { uploading: Boolean, ready: Boolean, hasItems: Boolean },
 };
 </script>
