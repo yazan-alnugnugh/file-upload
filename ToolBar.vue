@@ -1,14 +1,26 @@
 <template>
-    <div class="flex space-x-3 mb-6">
-        <button type="button" :disabled="uploading || !ready" @click="$emit('upload')">Start upload</button>
-        <button type="button" :disabled="!uploading" @click="$emit('cancel')">Cancel uploads</button>
-        <button type="button" :disabled="!hasItems" @click="$emit('clear')">Clear list</button>
+    <div class="fu-toolbar" role="group" aria-label="Upload queue">
+        <strong>{{ count }} {{ count === 1 ? 'file' : 'files' }}</strong>
+        <div class="fu-actions">
+            <button v-if="uploading" class="fu-button" type="button" @click="$emit('cancel')">
+                <upload-icon name="stop" /> Cancel uploads
+            </button>
+            <button v-else-if="ready" class="fu-button fu-button--primary" type="button" @click="$emit('upload')">
+                <upload-icon name="upload" /> Start upload
+            </button>
+            <button class="fu-button" type="button" @click="$emit('clear')">
+                <upload-icon name="trash" /> Clear list
+            </button>
+        </div>
     </div>
 </template>
 
 <script>
+import UploadIcon from './UploadIcon.vue';
+
 export default {
     emits: ['upload', 'cancel', 'clear'],
-    props: { uploading: Boolean, ready: Boolean, hasItems: Boolean },
+    components: { UploadIcon },
+    props: { count: { type: Number, required: true }, uploading: Boolean, ready: Boolean },
 };
 </script>

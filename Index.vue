@@ -1,14 +1,22 @@
 <template>
-    <section class="border rounded p-8 mb-8">
-        <tool-bar :uploading="uploading" :ready="ready" :has-items="items.length > 0"
-            @upload="uploadAll" @cancel="cancelAll" @clear="clear" />
-        <items :items="items" @cancel="cancel" @remove="remove" />
-        <label class="block cursor-pointer border-2 border-dashed rounded p-5"
-            @dragover.prevent @drop.prevent="addFiles($event.dataTransfer.files)">
-            <span>Choose files or drag and drop</span>
-            <input ref="input" type="file" :multiple="multiple" :accept="accept" @change="chooseFiles">
-            <span class="block">{{ label }}</span>
+    <section class="fu" aria-label="File uploader">
+        <label class="fu-drop" :class="{ 'fu-drop--active': dragDepth > 0 }"
+            @dragenter.prevent="dragDepth++" @dragover.prevent @dragleave.prevent="leaveDropZone"
+            @drop.prevent="dropFiles">
+            <input class="fu-visually-hidden" type="file" :multiple="multiple" :accept="accept"
+                :aria-label="multiple ? 'Choose files' : 'Choose a file'" @change="chooseFiles">
+            <span class="fu-drop-icon"><upload-icon name="media" /></span>
+            <span class="fu-drop-title">{{ multiple ? 'Drop files here' : 'Drop a file here' }}</span>
+            <span v-if="label" class="fu-drop-hint">{{ label }}</span>
+            <span class="fu-browse">{{ multiple ? 'Browse files' : 'Browse file' }}</span>
         </label>
+
+        <template v-if="items.length">
+            <tool-bar :count="items.length" :uploading="uploading" :ready="ready"
+                @upload="uploadAll" @cancel="cancelAll" @clear="clear" />
+            <items :items="items" @preview="setPreviewState"
+                @retry="upload" @cancel="cancel" @remove="remove" />
+        </template>
     </section>
 </template>
 
@@ -16,6 +24,7 @@
 import axios from 'axios';
 import ToolBar from './ToolBar.vue';
 import Items from './Items.vue';
+import UploadIcon from './UploadIcon.vue';
 import { createUploadBody, getFileKind, getUploadProgress } from './src/upload.mjs';
 
 const activeUploads = new WeakMap();
@@ -23,7 +32,7 @@ const activeUploads = new WeakMap();
 export default {
     name: 'FileUpload',
     emits: ['uploaded', 'upload-error'],
-    components: { ToolBar, Items },
+    components: { ToolBar, Items, UploadIcon },
     props: {
         url: { type: String, default: '/' },
         id: { type: Number, default: null },
@@ -37,7 +46,7 @@ export default {
         accept: { type: String, default: '' },
     },
     data() {
-        return { items: [], nextKey: 0 };
+        return { items: [], nextKey: 0, dragDepth: 0 };
     },
     computed: {
         uploading() {
@@ -58,35 +67,52 @@ export default {
             this.addFiles(event.target.files);
             event.target.value = '';
         },
+        leaveDropZone() {
+            this.dragDepth = Math.max(0, this.dragDepth - 1);
+        },
+        dropFiles(event) {
+            this.dragDepth = 0;
+            this.addFiles(event.dataTransfer && event.dataTransfer.files);
+        },
         addFiles(files) {
-            if (!this.multiple && files.length) this.clear();
-            for (const file of Array.from(files).slice(0, this.multiple ? files.length : 1)) {
+            const chosen = Array.from(files || []);
+            if (!chosen.length) return;
+            if (!this.multiple) this.clear();
+
+            for (const file of this.multiple ? chosen : chosen.slice(0, 1)) {
                 const type = getFileKind(file);
                 this.items.push({
                     key: this.nextKey++,
                     file,
                     type,
                     preview: type === 'file' ? null : URL.createObjectURL(file),
+                    previewState: type === 'file' ? 'unavailable' : 'loading',
                     status: 'pending',
-                    percent: 0,
+                    percent: null,
                 });
             }
+        },
+        setPreviewState(item, state) {
+            item.previewState = state;
         },
         uploadAll() {
             if (this.uploading) return;
             return Promise.all(this.items.filter(item => item.status !== 'uploaded').map(this.upload));
         },
         async upload(item) {
+            if (item.status === 'uploading' || item.status === 'uploaded') return;
             const source = axios.CancelToken.source();
             activeUploads.set(item, source);
             item.status = 'uploading';
-            item.percent = 0;
+            item.percent = null;
 
             try {
                 const response = await axios.post(this.url, createUploadBody(item.file, this.id, this.method), {
                     cancelToken: source.token,
                     onUploadProgress: event => {
-                        if (activeUploads.get(item) === source) item.percent = getUploadProgress(event);
+                        if (activeUploads.get(item) === source) {
+                            item.percent = event.total > 0 ? getUploadProgress(event) : null;
+                        }
                     },
                 });
                 if (activeUploads.get(item) !== source) return;
@@ -110,14 +136,20 @@ export default {
         cancelAll() {
             this.items.forEach(this.cancel);
         },
-        remove(item) {
+        release(item) {
             this.cancel(item);
             if (item.preview) URL.revokeObjectURL(item.preview);
+        },
+        remove(item) {
+            this.release(item);
             this.items = this.items.filter(entry => entry !== item);
         },
         clear() {
-            this.items.forEach(this.remove);
+            this.items.forEach(this.release);
+            this.items = [];
         },
     },
 };
 </script>
+
+<style src="./src/file-upload.css"></style>
