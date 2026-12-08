@@ -8,7 +8,7 @@
             <button v-else-if="ready" class="fu-button fu-button--primary" type="button" @click="$emit('upload')">
                 <upload-icon name="upload" /> Start upload
             </button>
-            <button class="fu-button" type="button" @click="$emit('clear')">
+            <button class="fu-button fu-button--clear" type="button" @click="$emit('clear')">
                 <upload-icon name="trash" /> Clear list
             </button>
         </div>

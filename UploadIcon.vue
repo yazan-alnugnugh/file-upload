@@ -1,5 +1,7 @@
 <template>
-    <span class="fu-icon" :class="'fu-icon--' + name" aria-hidden="true"></span>
+    <span class="fu-icon" :class="'fu-icon--' + name" aria-hidden="true">
+        <span v-if="name === 'trash'" class="fu-icon-detail"></span>
+    </span>
 </template>
 
 <script>
@@ -78,6 +80,36 @@ export default {
 }
 .fu-icon--retry::before { inset: .15em; border: .09em solid; border-inline-end-color: transparent; border-radius: 50%; }
 .fu-icon--retry::after { right: .04em; top: .12em; border: .16em solid transparent; border-top-color: currentColor; transform: rotate(22deg); }
-.fu-icon--trash::before { inset: .29em .24em .08em; border: .08em solid; border-top: 0; border-radius: 0 0 .14em .14em; }
-.fu-icon--trash::after { top: .17em; left: .13em; right: .13em; border-top: .08em solid; }
+.fu-icon--trash::before {
+    inset: .28em .19em .07em;
+    border: .09em solid;
+    border-top: 0;
+    border-radius: 0 0 .14em .14em;
+}
+.fu-icon--trash::after {
+    inset: .23em .08em auto;
+    height: .09em;
+    border-radius: 1em;
+    background: currentColor;
+}
+.fu-icon-detail {
+    position: absolute;
+    box-sizing: border-box;
+    inset: .07em .33em auto;
+    height: .21em;
+    border: .09em solid;
+    border-bottom: 0;
+    border-radius: .10em .10em 0 0;
+}
+.fu-icon-detail::before, .fu-icon-detail::after {
+    position: absolute;
+    top: .27em;
+    width: .08em;
+    height: .25em;
+    border-radius: 1em;
+    background: currentColor;
+    content: "";
+}
+.fu-icon-detail::before { left: -.075em; }
+.fu-icon-detail::after { right: -.075em; }
 </style>

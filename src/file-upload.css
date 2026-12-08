@@ -101,6 +101,7 @@
     color: #fff;
 }
 .fu .fu-button--primary:hover { background: var(--fu-accent-strong); border-color: var(--fu-accent-strong); }
+.fu .fu-button--clear .fu-icon { font-size: 1.1rem; color: var(--fu-accent-strong); }
 .fu .fu-button--remove {
     position: absolute;
     inset-block-start: .35rem;
